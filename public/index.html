@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D308 Study Lab — WGU Mobile App Dev OA</title>
+<meta name="description" content="Free AI-powered study app for WGU D308 Mobile Application Development OA. Flashcards, quizzes, AI tutor, and community tips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wght@400;600;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e1a;--surface:#131829;--surface2:#1a2035;--accent:#00d4aa;--accent2:#6366f1;--warn:#f59e0b;--danger:#ef4444;--text:#e8eaf0;--text2:#8892a8;--border:#1e293b;--font-display:'Anybody',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(0,212,170,.06)0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(99,102,241,.06)0%,transparent 50%);pointer-events:none;z-index:0}
+a{color:var(--accent);text-decoration:none}
+button{font-family:var(--font-body);cursor:pointer}
+input{font-family:var(--font-body)}
+
+/* Header */
+.header{position:sticky;top:0;z-index:50;background:rgba(10,14,26,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;cursor:pointer}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--bg);font-family:var(--font-display)}
+.logo-text h1{font-family:var(--font-display);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.logo-text span{font-size:11px;color:var(--text2);letter-spacing:.05em;text-transform:uppercase}
+.badge{background:var(--surface2);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+
+/* Main */
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:20px 16px 100px}
+.back-btn{background:none;border:none;color:var(--accent);font-size:14px;margin-bottom:16px;padding:0}
+.section-title{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em}
+
+/* Home */
+.hero{text-align:center;padding:32px 0 24px}
+.hero h2{font-family:var(--font-display);font-weight:800;font-size:32px;letter-spacing:-.03em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--text2);margin-top:8px;font-size:14px}
+
+/* Grid */
+.methods-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px}
+.method-card{background:var(--surface);border-radius:16px;padding:20px 16px;border:1px solid var(--border);transition:all .2s;cursor:pointer}
+.method-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.method-card .icon{font-size:28px;margin-bottom:8px}
+.method-card h3{font-weight:700;font-size:15px;margin-bottom:2px}
+.method-card p{font-size:12px;color:var(--text2)}
+
+/* Competency list */
+.comp-item{background:var(--surface);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;border:1px solid var(--border);margin-bottom:8px;transition:border-color .2s}
+.comp-item:hover{border-color:var(--accent)}
+.comp-icon{font-size:24px;width:40px;text-align:center}
+.comp-info{flex:1}
+.comp-info h4{font-weight:600;font-size:14px}
+.comp-info span{font-size:11px;color:var(--text2)}
+.comp-weight{background:rgba(0,212,170,.1);color:var(--accent);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700}
+
+/* Flashcards */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{background:var(--surface2);color:var(--text2);border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;transition:all .15s}
+.filter-btn.active{background:var(--accent);color:var(--bg)}
+.card-container{background:var(--surface);border-radius:20px;padding:32px;min-height:220px;cursor:pointer;border:2px solid var(--border);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:all .3s}
+.card-container.flipped{background:linear-gradient(135deg,var(--surface),#1a1f3a);border-color:var(--accent2)}
+.card-label{font-size:12px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em}
+.card-front{font-family:var(--font-display);font-weight:700;font-size:22px;color:#fff}
+.card-back{font-size:15px;line-height:1.5;color:var(--text)}
+.card-actions{display:flex;gap:12px;margin-top:16px;width:100%}
+.card-actions button{flex:1;padding:14px;border-radius:12px;font-weight:700;font-size:14px;border:2px solid}
+.btn-again{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.3)!important;color:var(--danger)}
+.btn-got-it{background:rgba(0,212,170,.07);border-color:rgba(0,212,170,.3)!important;color:var(--accent)}
+
+/* Quiz */
+.progress-bar{height:4px;background:var(--surface2);border-radius:2px;margin-bottom:20px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .3s}
+.quiz-card{background:var(--surface);border-radius:16px;padding:24px 20px;border:1px solid var(--border);margin-bottom:16px}
+.quiz-q{font-weight:600;font-size:16px;margin-bottom:20px;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{border:2px solid var(--border);border-radius:12px;padding:14px 16px;font-weight:500;font-size:14px;transition:all .2s;display:flex;align-items:center;gap:10px;cursor:pointer;background:var(--surface2)}
+.quiz-opt .letter{width:26px;height:26px;border-radius:50%;background:#2a3050;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
+.quiz-opt.correct{background:rgba(0,212,170,.1);border-color:var(--accent);color:var(--accent)}
+.quiz-opt.correct .letter{background:var(--accent);color:var(--bg)}
+.quiz-opt.wrong{background:rgba(239,68,68,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-opt.wrong .letter{background:var(--danger);color:#fff}
+.explain-box{background:var(--surface);border-radius:12px;padding:16px;border:1px solid rgba(99,102,241,.2);margin-bottom:16px}
+.explain-box .label{font-size:12px;color:var(--accent2);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.explain-box p{font-size:14px;color:var(--text2);line-height:1.6}
+.btn-primary{width:100%;padding:16px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;font-size:15px}
+.btn-outline{padding:14px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;flex:1}
+
+/* Study Guide */
+.study-topic{background:var(--surface);border-radius:14px;padding:18px 20px;margin-bottom:10px;border:1px solid var(--border)}
+.study-topic h4{font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--accent);margin-bottom:8px}
+.study-topic p{font-size:14px;line-height:1.7;color:var(--text2)}
+
+/* AI Tutor */
+.chat-wrapper{display:flex;flex-direction:column;height:calc(100vh - 160px)}
+.chat-messages{flex:1;overflow-y:auto;background:var(--surface);border-radius:16px;padding:16px;border:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+.chat-empty{text-align:center;padding:40px 20px;color:var(--text2)}
+.chat-empty .big-icon{font-size:40px;margin-bottom:12px}
+.chat-suggestion{background:var(--surface2);border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer;text-align:left;border:1px solid var(--border);transition:border-color .15s}
+.chat-suggestion:hover{border-color:var(--accent)}
+.chat-msg{max-width:85%;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.chat-msg.user{align-self:flex-end;background:rgba(99,102,241,.2)}
+.chat-msg.assistant{align-self:flex-start;background:var(--surface2)}
+.chat-msg.assistant code{font-family:var(--font-mono);background:rgba(0,0,0,.3);padding:2px 6px;border-radius:4px;font-size:13px}
+.chat-input-row{display:flex;gap:8px;margin-top:12px}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--text);font-size:14px;outline:none}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:14px 20px;color:#fff;font-weight:700;font-size:14px}
+.chat-send:disabled{opacity:.5}
+
+/* Tips */
+.tip-card{background:var(--surface);border-radius:14px;padding:18px 20px;margin-bottom:10px;border:1px solid var(--border);display:flex;gap:14px}
+.tip-votes{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px}
+.tip-votes .arrow{color:var(--accent);font-size:14px}
+.tip-votes .count{font-weight:700;font-size:14px;color:var(--accent)}
+.tip-source{font-size:11px;color:var(--accent2);font-weight:600;margin-bottom:6px}
+.tip-text{font-size:14px;line-height:1.6}
+
+/* Progress */
+.gauge{background:var(--surface);border-radius:20px;padding:28px;border:1px solid var(--border);text-align:center;margin-bottom:20px}
+.gauge-circle{width:120px;height:120px;border-radius:50%;border:6px solid var(--surface2);margin:0 auto 16px;position:relative;display:flex;align-items:center;justify-content:center}
+.gauge-circle svg{position:absolute;transform:rotate(-90deg)}
+.gauge-value{font-family:var(--font-display);font-weight:800;font-size:28px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--surface);border-radius:14px;padding:16px;text-align:center;border:1px solid var(--border)}
+.stat-card .icon{font-size:22px;margin-bottom:4px}
+.stat-card .value{font-family:var(--font-display);font-weight:800;font-size:22px}
+.stat-card .label{font-size:11px;color:var(--text2)}
+.comp-progress{background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:8px;border:1px solid var(--border)}
+.comp-progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.comp-progress-header span:first-child{font-weight:600;font-size:13px}
+.comp-progress-header span:last-child{font-size:12px;color:var(--text2)}
+.comp-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.comp-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+
+/* Settings panel */
+.settings-panel{background:var(--surface);border-radius:16px;padding:20px;border:1px solid var(--border);margin-bottom:20px}
+.settings-panel h3{font-family:var(--font-display);font-weight:700;font-size:16px;margin-bottom:12px}
+.settings-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.settings-row label{font-size:13px;color:var(--text2);min-width:80px}
+.settings-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:var(--font-mono)}
+.settings-row input:focus{border-color:var(--accent)}
+.settings-row button{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px}
+.settings-note{font-size:11px;color:var(--text2);margin-top:4px;line-height:1.4}
+
+/* Responsive */
+@media(max-width:500px){
+  .methods-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stats-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .hero h2{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo" onclick="navigate('home')">
+    <div class="logo-icon">D3</div>
+    <div class="logo-text">
+      <h1>D308 Study Lab</h1>
+      <span>Mobile App Dev OA</span>
+    </div>
+  </div>
+  <div class="badge" id="readiness-badge">Not Started</div>
+</header>
+
+<main id="app"></main>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// D308 STUDY LAB — STANDALONE BUILD
+// ═══════════════════════════════════════════════════════════════
+
+// ── CONFIG ──
+// Single-deploy: API proxy is same origin, no config needed
+let AI_ENABLED = false;
+fetch("/api/health").then(r=>r.json()).then(d=>{AI_ENABLED=d.ai;if(state.view==="home"||state.view==="ai")render()}).catch(()=>{});
+
+// ── STATE ──
+let state = {
+  view: "home",
+  quizState: null,
+  flashcardIdx: 0,
+  flashcardFlipped: false,
+  flashcardFilter: "all",
+  studyComp: null,
+  scores: JSON.parse(localStorage.getItem("d308_scores") || "{}"),
+  cardScores: JSON.parse(localStorage.getItem("d308_cards") || "{}"),
+  aiMessages: [],
+  aiLoading: false
+};
+
+function saveState() {
+  localStorage.setItem("d308_scores", JSON.stringify(state.scores));
+  localStorage.setItem("d308_cards", JSON.stringify(state.cardScores));
+}
+
+// ── KNOWLEDGE BASE ──
+const COMPETENCIES = [
+  { id:"4026.1.1", title:"Intro to Mobile Development", icon:"📱", weight:15, topics:[
+    {name:"Android SDK & IDE",detail:"Android Studio is the official IDE. The SDK includes tools like ADB (Android Debug Bridge), emulator, SDK Manager, and Gradle build system. Android apps run on the Dalvik/ART runtime."},
+    {name:"Emulators & AVD",detail:"AVD (Android Virtual Device) Manager creates emulators. Configure device type, API level, and system image. Use for testing without physical hardware. ADB commands: adb install, adb logcat, adb shell."},
+    {name:"Project Structure",detail:"Key dirs: java/ (source), res/ (resources), res/layout/ (XML layouts), res/values/ (strings, colors, styles), res/drawable/ (images). AndroidManifest.xml declares components, permissions, and app metadata."},
+    {name:"Debugging with Logcat",detail:"Logcat displays system messages and app logs. Log levels: VERBOSE, DEBUG, INFO, WARN, ERROR. Use Log.d(TAG, msg) for debug output. Filter by tag or log level. Breakpoints pause execution for inspection."},
+    {name:"Build & Gradle",detail:"Gradle manages dependencies and builds. build.gradle (project) vs build.gradle (app). Key settings: compileSdk, minSdk, targetSdk, dependencies block. Sync after changes. Build variants: debug vs release."}
+  ]},
+  { id:"4026.1.2", title:"Activity Lifecycle", icon:"🔄", weight:25, topics:[
+    {name:"Lifecycle Methods",detail:"onCreate() → onStart() → onResume() → [RUNNING] → onPause() → onStop() → onDestroy(). onCreate: initialize UI, inflate layout. onResume: acquire resources. onPause: release resources, save state. onStop: heavy cleanup."},
+    {name:"Activity States",detail:"RESUMED (foreground, interactive), PAUSED (partially visible, another activity on top), STOPPED (fully hidden, still in memory), DESTROYED (removed from memory). Back button calls finish() → onDestroy()."},
+    {name:"Configuration Changes",detail:"Screen rotation destroys and recreates Activity. Use ViewModel to survive config changes. onSaveInstanceState(Bundle) saves transient UI state. onRestoreInstanceState() restores it. ViewModel persists across rotation."},
+    {name:"Intents & Navigation",detail:"Explicit Intent: targets a specific component (new Intent(this, TargetActivity.class)). Implicit Intent: declares action (ACTION_SEND, ACTION_VIEW). putExtra() passes data. getIntent().getExtras() retrieves. startActivityForResult() for callbacks."},
+    {name:"Back Stack",detail:"Activities stack in LIFO order. Each task has its own back stack. FLAG_ACTIVITY_NEW_TASK creates new task. FLAG_ACTIVITY_CLEAR_TOP pops to existing instance. launchMode in manifest: standard, singleTop, singleTask, singleInstance."},
+    {name:"Fragments",detail:"Reusable UI components within Activities. Own lifecycle tied to host Activity. FragmentManager manages transactions (add, replace, remove). Use for tablet layouts (multi-pane). Communicate via shared ViewModel or interfaces."}
+  ]},
+  { id:"4026.1.3", title:"User Interfaces & Input", icon:"🎨", weight:25, topics:[
+    {name:"Layout Types",detail:"LinearLayout: horizontal/vertical stacking, uses weight for distribution. ConstraintLayout: flat hierarchy, flexible positioning with constraints. RelativeLayout: position relative to parent/siblings. FrameLayout: single child, stacking."},
+    {name:"Views & Widgets",detail:"TextView, EditText, Button, ImageView, CheckBox, RadioButton, Spinner, Switch, ProgressBar, SeekBar. All extend View. Set properties via XML attributes or Java code. findViewById() connects XML to Java."},
+    {name:"RecyclerView",detail:"Efficiently displays large lists. Components: Adapter (binds data to views), ViewHolder (caches view references), LayoutManager (linear, grid, staggered). onCreateViewHolder() inflates item layout. onBindViewHolder() populates data."},
+    {name:"Event Handling",detail:"OnClickListener for taps. OnLongClickListener for long press. TextWatcher for text changes. OnItemSelectedListener for Spinner. Anonymous classes, lambdas, or XML onClick attribute. View binding eliminates findViewById."},
+    {name:"Menus & Dialogs",detail:"Options menu (3-dot): onCreateOptionsMenu(), onOptionsItemSelected(). Context menu: long-press. AlertDialog.Builder for confirmations. DatePickerDialog, TimePickerDialog for date/time input. Toast for brief messages. Snackbar for action messages."},
+    {name:"Resources & Themes",detail:"strings.xml for localization. colors.xml for palette. styles.xml for themes. dimens.xml for measurements. Qualifier folders: layout-land/ (landscape), values-sw600dp/ (tablets), drawable-hdpi/ (density). @string/name references resources."}
+  ]},
+  { id:"4026.1.4", title:"Saving Data", icon:"💾", weight:20, topics:[
+    {name:"SharedPreferences",detail:"Key-value pairs for simple data (settings, flags). getSharedPreferences(name, MODE_PRIVATE). Editor: putString(), putInt(), putBoolean(). apply() is async, commit() is sync. Best for small amounts of primitive data."},
+    {name:"SQLite & Room",detail:"SQLite is Android's built-in relational DB. Room is the abstraction layer: @Entity (table), @Dao (queries), @Database (DB holder). Room validates SQL at compile time. Supports LiveData returns for reactive UI. Migration strategies for schema changes."},
+    {name:"Room Entities",detail:"@Entity marks a class as a table. @PrimaryKey(autoGenerate=true) for auto IDs. @ColumnInfo for custom column names. @ForeignKey for relationships. @Ignore for non-persisted fields. Constructor must include all non-ignored fields."},
+    {name:"Room DAOs",detail:"@Insert, @Update, @Delete annotations for CRUD. @Query for custom SQL: @Query(\"SELECT * FROM table WHERE id = :id\"). Return LiveData<List<T>> for observable queries. OnConflictStrategy: REPLACE, IGNORE, ABORT."},
+    {name:"Content Providers",detail:"Share data between apps via URI-based interface. ContentResolver accesses provider. CRUD via insert(), query(), update(), delete(). URI format: content://authority/path/id. Must declare in manifest. Used by Contacts, MediaStore, etc."},
+    {name:"File Storage",detail:"Internal storage: getFilesDir(), getCacheDir(). Private to app. External storage: needs WRITE_EXTERNAL_STORAGE permission. getExternalFilesDir() for app-specific. Check availability with getExternalStorageState()."}
+  ]},
+  { id:"4026.1.5", title:"Sharing Information", icon:"🔗", weight:10, topics:[
+    {name:"Implicit Intents",detail:"ACTION_SEND shares text/data. setType(\"text/plain\") for text sharing. Intent.createChooser() shows app picker. ACTION_VIEW opens URLs/maps. ACTION_DIAL opens dialer. System resolves to matching apps via intent filters."},
+    {name:"Intent Filters",detail:"Declared in manifest inside <activity>. <action> specifies what (MAIN, VIEW, SEND). <category> specifies context (LAUNCHER, DEFAULT). <data> specifies URI scheme/type. Multiple filters = multiple entry points. MAIN+LAUNCHER = app icon."},
+    {name:"Broadcast Receivers",detail:"Listen for system-wide events. Register in manifest (static) or registerReceiver() (dynamic). Common broadcasts: BOOT_COMPLETED, BATTERY_LOW, CONNECTIVITY_CHANGE. onReceive() handles the broadcast. Local broadcasts for in-app communication."},
+    {name:"Notifications",detail:"NotificationChannel required API 26+. NotificationCompat.Builder sets title, text, icon, priority. PendingIntent for tap action (FLAG_IMMUTABLE). NotificationManager.notify() posts it. AlarmManager schedules future notifications with setExact()."}
+  ]},
+  { id:"4026.1.7", title:"Deployment", icon:"🚀", weight:5, topics:[
+    {name:"Signed APK",detail:"Release builds must be signed with a keystore. Build > Generate Signed Bundle/APK in Android Studio. Keystore contains private key for signing. Never lose your keystore — updates require same key. APK vs AAB (App Bundle): AAB is preferred for Play Store."},
+    {name:"Build Variants",detail:"Debug: auto-signed, debuggable, not optimized. Release: signed with your key, ProGuard/R8 minification, not debuggable. Build types configured in build.gradle. Product flavors for different versions (free/paid)."},
+    {name:"Version Management",detail:"versionCode: integer, must increment for each release. versionName: user-facing string (1.0, 2.1.3). Set in build.gradle. minSdkVersion: lowest supported API. targetSdkVersion: API you tested against. compileSdkVersion: API used to compile."}
+  ]}
+];
+
+const ALL_FLASHCARDS = [];
+COMPETENCIES.forEach(c => c.topics.forEach(t => ALL_FLASHCARDS.push({competency:c.id,competencyTitle:c.title,front:t.name,back:t.detail,icon:c.icon})));
+
+const QUIZ_BANK = [
+  {q:"Which lifecycle method is called when an Activity first becomes visible?",opts:["onCreate()","onStart()","onResume()","onRestart()"],ans:1,comp:"4026.1.2",explain:"onStart() is called when the Activity becomes visible. onCreate() sets up the UI but isn't visible yet. onResume() makes it interactive."},
+  {q:"What does AndroidManifest.xml declare?",opts:["Layout definitions","App permissions and components","Database schemas","Gradle dependencies"],ans:1,comp:"4026.1.1",explain:"The manifest declares app components (activities, services, receivers), permissions, intent filters, and metadata."},
+  {q:"Which layout arranges children in a single row or column?",opts:["ConstraintLayout","FrameLayout","LinearLayout","RelativeLayout"],ans:2,comp:"4026.1.3",explain:"LinearLayout arranges children sequentially in horizontal or vertical orientation."},
+  {q:"What happens to an Activity when the device is rotated?",opts:["It pauses","It is destroyed and recreated","Nothing changes","It restarts the app"],ans:1,comp:"4026.1.2",explain:"Rotation triggers a configuration change that destroys and recreates the Activity. Use ViewModel to preserve state."},
+  {q:"Which RecyclerView component holds references to item views?",opts:["Adapter","ViewHolder","LayoutManager","ItemDecoration"],ans:1,comp:"4026.1.3",explain:"ViewHolder caches view references for list items, avoiding repeated findViewById() calls."},
+  {q:"What is required to post notifications on API 26+?",opts:["A BroadcastReceiver","A NotificationChannel","A Content Provider","A foreground Service"],ans:1,comp:"4026.1.5",explain:"Android 8.0 (API 26) requires creating a NotificationChannel before posting notifications."},
+  {q:"Which Intent type targets a specific component by class name?",opts:["Implicit Intent","Broadcast Intent","Explicit Intent","Pending Intent"],ans:2,comp:"4026.1.2",explain:"Explicit Intents specify the target component directly. Implicit Intents declare an action and let the system resolve it."},
+  {q:"What is LiveData used for in Android architecture?",opts:["Network requests","Lifecycle-aware observable data","Database encryption","UI animation"],ans:1,comp:"4026.1.4",explain:"LiveData is lifecycle-aware, meaning it only updates active observers. Used with Room to auto-update UI on data changes."},
+  {q:"Which storage is best for small key-value pairs like settings?",opts:["Room Database","SharedPreferences","Content Provider","External File"],ans:1,comp:"4026.1.4",explain:"SharedPreferences stores primitive key-value pairs efficiently. Room is for structured/relational data."},
+  {q:"What does Intent.createChooser() do?",opts:["Creates a new Activity","Shows an app picker for implicit intents","Starts a background service","Opens settings"],ans:1,comp:"4026.1.5",explain:"createChooser() wraps an implicit Intent to always show the app selection dialog for sharing."},
+  {q:"Which DAO annotation is used for custom SQL queries in Room?",opts:["@Insert","@Select","@Query","@RawQuery"],ans:2,comp:"4026.1.4",explain:"@Query allows custom SQL strings. Room validates the SQL at compile time. @Insert/@Update/@Delete handle basic CRUD."},
+  {q:"Which PendingIntent flag is recommended for Android 12+?",opts:["FLAG_UPDATE_CURRENT","FLAG_IMMUTABLE","FLAG_CANCEL_CURRENT","FLAG_ONE_SHOT"],ans:1,comp:"4026.1.5",explain:"Android 12 requires specifying mutability. FLAG_IMMUTABLE is recommended for security."},
+  {q:"What must increment with each release of an Android app?",opts:["versionName","versionCode","compileSdk","minSdk"],ans:1,comp:"4026.1.7",explain:"versionCode is an integer that must increase for the Play Store to accept updates."},
+  {q:"When is onPause() called?",opts:["Activity is fully hidden","Another Activity comes to foreground","App is first launched","Device is turned off"],ans:1,comp:"4026.1.2",explain:"onPause() is called when the Activity is partially obscured. onStop() is called when fully hidden."},
+  {q:"What does onBindViewHolder() do in a RecyclerView Adapter?",opts:["Creates a new ViewHolder","Binds data to an existing ViewHolder","Destroys a ViewHolder","Measures the ViewHolder"],ans:1,comp:"4026.1.3",explain:"onBindViewHolder() populates a recycled ViewHolder with data at a given position."},
+  {q:"Which class survives Activity configuration changes?",opts:["Bundle","ViewModel","SharedPreferences","Service"],ans:1,comp:"4026.1.2",explain:"ViewModel persists across configuration changes like rotation. Bundles require manual save/restore."},
+  {q:"What is the correct Activity lifecycle launch order?",opts:["onStart → onCreate → onResume","onCreate → onResume → onStart","onCreate → onStart → onResume","onResume → onStart → onCreate"],ans:2,comp:"4026.1.2",explain:"Launch sequence: onCreate() (initialize) → onStart() (visible) → onResume() (interactive)."},
+  {q:"Which annotation defines a foreign key in Room?",opts:["@Relation","@ForeignKey","@Entity with foreignKeys parameter","@Reference"],ans:2,comp:"4026.1.4",explain:"@Entity has a foreignKeys parameter that accepts @ForeignKey annotations to define relationships."},
+  {q:"Which layout is best for complex, flat view hierarchies?",opts:["LinearLayout","RelativeLayout","ConstraintLayout","TableLayout"],ans:2,comp:"4026.1.3",explain:"ConstraintLayout creates flat hierarchies with flexible constraint-based positioning."},
+  {q:"How do you pass data between Activities?",opts:["SharedPreferences","Intent extras (putExtra/getExtra)","Static variables","Content Provider"],ans:1,comp:"4026.1.2",explain:"Intent extras are the standard way: intent.putExtra(\"key\", value) and getIntent().getStringExtra(\"key\")."},
+  {q:"What does ADB stand for?",opts:["Android Development Bridge","Android Debug Bridge","Application Debug Builder","Android Device Browser"],ans:1,comp:"4026.1.1",explain:"ADB (Android Debug Bridge) is a command-line tool for communicating with devices/emulators."},
+  {q:"Which BroadcastReceiver method handles incoming broadcasts?",opts:["onReceive()","onBroadcast()","handleMessage()","onEvent()"],ans:0,comp:"4026.1.5",explain:"onReceive(Context, Intent) handles the broadcast. It runs on the main thread, so keep it brief."},
+  {q:"Which Room annotation marks a class as a database table?",opts:["@Table","@Entity","@Database","@Model"],ans:1,comp:"4026.1.4",explain:"@Entity marks a POJO as a Room database table. @Database marks the abstract DB holder class."},
+  {q:"What component manages multiple activities in Android?",opts:["Service","Activity Manager","Activity","Broadcast Receiver"],ans:1,comp:"4026.1.2",explain:"The Activity Manager manages activity lifecycle and interactions among different activities."}
+];
+
+const COMMUNITY_TIPS = [
+  {source:"Reddit r/WGU",tip:"Focus heavily on the Activity lifecycle — it's about 25% of the OA. Draw the lifecycle diagram from memory until you can do it in your sleep.",upvotes:47},
+  {source:"Reddit r/WGU",tip:"The Pre-Assessment is your best friend. Take it first, identify weak areas, then study those specifically.",upvotes:38},
+  {source:"Reddit r/WGU",tip:"Room Database and RecyclerView questions are scenario-based. Know HOW to implement them, not just what they are.",upvotes:34},
+  {source:"Reddit r/WGU",tip:"Don't skip Content Providers. They seem obscure but there were 3-4 questions on mine about URI structure and CRUD through ContentResolver.",upvotes:29},
+  {source:"DegreeForum",tip:"The OA tests WHEN to use each lifecycle method. Scenario: 'User gets a phone call' → which methods fire? Answer: onPause → onStop.",upvotes:25},
+  {source:"Reddit r/WGU_CompSci",tip:"Know the difference between explicit and implicit intents cold. They love tricky questions with subtle differences in the scenario.",upvotes:22},
+  {source:"Reddit r/WGU",tip:"If you already built the PA project, you know 70% of the OA. The remaining 30% is theory: lifecycle edge cases, Content Providers, deployment.",upvotes:41},
+  {source:"DegreeForum",tip:"Fragments are tested but not heavily. Know the fragment lifecycle, how to communicate with Activities, and when to use fragments vs activities.",upvotes:18}
+];
+
+// ── HELPERS ──
+function getFilteredCards() {
+  return state.flashcardFilter === "all" ? ALL_FLASHCARDS : ALL_FLASHCARDS.filter(c => c.competency === state.flashcardFilter);
+}
+
+function getReadiness() {
+  const vals = Object.values(state.scores);
+  if (!vals.length) return {pct:0,label:"Not Started",color:"#64748b"};
+  const avg = vals.reduce((a,b) => a + b.pct, 0) / vals.length;
+  if (avg >= 85) return {pct:avg,label:"Ready to Test",color:"#059669"};
+  if (avg >= 70) return {pct:avg,label:"Almost There",color:"#d97706"};
+  return {pct:avg,label:"Keep Studying",color:"#dc2626"};
+}
+
+function getMasteredCards() { return Object.values(state.cardScores).filter(v => v >= 3).length; }
+
+function shuffle(arr) { const a = [...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+// ── NAVIGATION ──
+function navigate(view, data) {
+  state.view = view;
+  if (data) Object.assign(state, data);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function startQuiz(compId) {
+  let pool = compId ? QUIZ_BANK.filter(q => q.comp === compId) : QUIZ_BANK;
+  const questions = shuffle(pool).slice(0, Math.min(10, pool.length));
+  state.quizState = {questions, current:0, selected:null, answered:false, correct:0, total:questions.length, review:false, answers:[]};
+  navigate("quiz");
+}
+
+// ── RENDER ──
+function render() {
+  const app = document.getElementById("app");
+  const r = getReadiness();
+  const badge = document.getElementById("readiness-badge");
+  badge.textContent = r.pct > 0 ? `${r.label} ${Math.round(r.pct)}%` : r.label;
+  badge.style.color = r.color;
+  badge.style.borderColor = r.color + "33";
+  badge.style.border = `1px solid ${r.color}33`;
+
+  switch(state.view) {
+    case "home": app.innerHTML = renderHome(); break;
+    case "flashcards": app.innerHTML = renderFlashcards(); break;
+    case "quiz": app.innerHTML = renderQuiz(); break;
+    case "study": app.innerHTML = renderStudy(); break;
+    case "ai": app.innerHTML = renderAI(); setupAI(); break;
+    case "tips": app.innerHTML = renderTips(); break;
+    case "progress": app.innerHTML = renderProgress(); break;
+  }
+}
+
+function renderHome() {
+  return `
+    <div class="hero">
+      <h2 class="section-title">Pass the D308 OA</h2>
+      <p>AI-powered study tools built from course materials & student tips</p>
+    </div>
+    <div class="methods-grid">
+      ${[
+        {id:"flashcards",name:"Flashcards",icon:"🃏",desc:"Spaced repetition cards"},
+        {id:"quiz",name:"Quiz Mode",icon:"📝",desc:"Multiple choice practice"},
+        {id:"study",name:"Study Guide",icon:"📖",desc:"Deep-dive by competency"},
+        {id:"ai",name:"AI Tutor",icon:"🤖",desc:"Ask anything about D308"},
+        {id:"tips",name:"Community Tips",icon:"💬",desc:"What students say works"},
+        {id:"progress",name:"Progress",icon:"📊",desc:"Track your readiness"}
+      ].map(m => `
+        <div class="method-card" onclick="${m.id==='quiz'?'startQuiz()':m.id==='flashcards'?`navigate('flashcards',{flashcardIdx:0,flashcardFlipped:false,flashcardFilter:'all'})`:`navigate('${m.id}')`}">
+          <div class="icon">${m.icon}</div>
+          <h3>${m.name}</h3>
+          <p>${m.desc}</p>
+        </div>
+      `).join("")}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 class="section-title" style="font-size:18px;color:var(--text2)">Competency Breakdown</h3>
+    </div>
+    ${COMPETENCIES.map(c => `
+      <div class="comp-item" onclick="navigate('study',{studyComp:'${c.id}'})">
+        <div class="comp-icon">${c.icon}</div>
+        <div class="comp-info"><h4>${c.title}</h4><span>${c.id} · ${c.topics.length} topics</span></div>
+        <div class="comp-weight">${c.weight}%</div>
+      </div>
+    `).join("")}`;
+}
+
+function renderFlashcards() {
+  const cards = getFilteredCards();
+  const card = cards[state.flashcardIdx % cards.length];
+  if (!card) return `<button class="back-btn" onclick="navigate('home')">← Back</button><p>No cards for this filter.</p>`;
+  const mastered = getMasteredCards();
+  return `
+    <button class="back-btn" onclick="navigate('home')">← Back</button>
+    <h2 class="section-title" style="font-size:22px;margin-bottom:12px">🃏 Flashcards</h2>
+    <div class="filter-row">
+      <button class="filter-btn ${state.flashcardFilter==='all'?'active':''}" onclick="state.flashcardFilter='all';state.flashcardIdx=0;state.flashcardFlipped=false;render()">All (${ALL_FLASHCARDS.length})</button>
+      ${COMPETENCIES.map(c => `<button class="filter-btn ${state.flashcardFilter===c.id?'active':''}" onclick="state.flashcardFilter='${c.id}';state.flashcardIdx=0;state.flashcardFlipped=false;render()">${c.icon}</button>`).join("")}
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Card ${(state.flashcardIdx % cards.length)+1} of ${cards.length} · ${mastered} mastered</div>
+    <div class="card-container ${state.flashcardFlipped?'flipped':''}" onclick="state.flashcardFlipped=!state.flashcardFlipped;render()">
+      <div class="card-label">${state.flashcardFlipped?'Answer':'Term'} · ${card.icon} ${card.competencyTitle}</div>
+      <div class="${state.flashcardFlipped?'card-back':'card-front'}">${card.front && !state.flashcardFlipped ? card.front : card.back}</div>
+      ${!state.flashcardFlipped?'<div style="margin-top:16px;font-size:12px;color:var(--text2)">Tap to reveal</div>':''}
+    </div>
+    ${state.flashcardFlipped?`
+      <div class="card-actions">
+        <button class="btn-again" onclick="markCard(false)">Still Learning</button>
+        <button class="btn-got-it" onclick="markCard(true)">Got It ✓</button>
+      </div>`:''}`;
+}
+
+function renderQuiz() {
+  const qs = state.quizState;
+  if (!qs) return '';
+  if (qs.review) {
+    const pct = Math.round((qs.correct/qs.total)*100);
+    const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+    return `
+      <button class="back-btn" onclick="navigate('home')">← Back</button>
+      <div style="text-align:center">
+        <div style="font-size:64px;margin-bottom:8px">${emoji}</div>
+        <h2 class="section-title" style="font-size:28px;margin-bottom:4px">${pct}%</h2>
+        <p style="color:var(--text2);margin-bottom:24px">${qs.correct} of ${qs.total} correct</p>
+        <div style="display:flex;gap:12px">
+          <button class="btn-outline" onclick="startQuiz()">New Quiz</button>
+          <button class="btn-primary" style="flex:1" onclick="navigate('home')">Home</button>
+        </div>
+      </div>`;
+  }
+  const q = qs.questions[qs.current];
+  return `
+    <button class="back-btn" onclick="navigate('home')">← Back</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 class="section-title" style="font-size:20px">📝 Quiz</h2>
+      <span style="font-size:13px;color:var(--text2)">${qs.current+1} / ${qs.total}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${((qs.current+1)/qs.total)*100}%"></div></div>
+    <div class="quiz-card">
+      <p class="quiz-q">${q.q}</p>
+      <div class="quiz-opts">
+        ${q.opts.map((opt,i) => {
+          let cls = "quiz-opt";
+          if (qs.answered) {
+            if (i === q.ans) cls += " correct";
+            else if (i === qs.selected) cls += " wrong";
+          }
+          return `<div class="${cls}" onclick="answerQuiz(${i})"><span class="letter">${String.fromCharCode(65+i)}</span>${opt}</div>`;
+        }).join("")}
+      </div>
+    </div>
+    ${qs.answered?`
+      <div class="explain-box"><div class="label">Explanation</div><p>${q.explain}</p></div>
+      <button class="btn-primary" onclick="nextQuestion()">${qs.current+1>=qs.total?'See Results':'Next Question →'}</button>`:''}`;
+}
+
+function renderStudy() {
+  if (!state.studyComp) {
+    return `
+      <button class="back-btn" onclick="navigate('home')">← Back</button>
+      <h2 class="section-title" style="font-size:22px;margin-bottom:16px">📖 Study Guide</h2>
+      ${COMPETENCIES.map(c => `
+        <div class="comp-item" onclick="navigate('study',{studyComp:'${c.id}'})">
+          <div style="font-size:28px">${c.icon}</div>
+          <div style="flex:1"><div style="font-weight:700;font-size:15px">${c.title}</div><div style="font-size:12px;color:var(--text2)">${c.topics.length} topics · ~${c.weight}% of OA</div></div>
+          <div style="color:var(--text2);font-size:20px">→</div>
+        </div>`).join("")}`;
+  }
+  const comp = COMPETENCIES.find(c => c.id === state.studyComp);
+  return `
+    <button class="back-btn" onclick="state.studyComp=null;render()">← All Competencies</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div style="font-size:36px">${comp.icon}</div>
+      <div><h2 class="section-title" style="font-size:22px">${comp.title}</h2><div style="font-size:12px;color:var(--text2)">${comp.id} · ${comp.weight}% of OA</div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:20px">
+      <button onclick="startQuiz('${comp.id}')" style="background:var(--accent);color:var(--bg);border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer">Quiz This Topic</button>
+      <button onclick="navigate('flashcards',{flashcardFilter:'${comp.id}',flashcardIdx:0,flashcardFlipped:false})" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-weight:600;font-size:13px;cursor:pointer">Flashcards</button>
+    </div>
+    ${comp.topics.map(t => `<div class="study-topic"><h4>${t.name}</h4><p>${t.detail}</p></div>`).join("")}`;
+}
+
+function renderAI() {
+  return `
+    <div class="chat-wrapper">
+      <button class="back-btn" onclick="navigate('home')">← Back</button>
+      <h2 class="section-title" style="font-size:22px;margin-bottom:4px">🤖 AI Tutor</h2>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px">${AI_ENABLED ? 'Powered by Claude · Ask anything about D308' : 'AI Tutor is not available on this deployment'}</p>
+      <div class="chat-messages" id="chat-messages">
+        ${state.aiMessages.length === 0 ? `
+          <div class="chat-empty">
+            <div class="big-icon">🎓</div>
+            <p style="font-weight:600;margin-bottom:8px;color:var(--text)">Ask me anything about D308</p>
+            <p style="font-size:13px;margin-bottom:16px">Try these:</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${["Explain the Activity lifecycle with a real example","Quiz me on Room database concepts","Difference between explicit and implicit Intents?","When to use SharedPreferences vs Room?"].map(s => `<div class="chat-suggestion" onclick="document.getElementById('ai-input').value='${s}'">${s}</div>`).join("")}
+            </div>
+          </div>` : state.aiMessages.map(m => `<div class="chat-msg ${m.role}">${escapeHtml(m.content)}</div>`).join("")}
+        ${state.aiLoading ? '<div style="color:var(--text2);font-size:13px;padding:8px 16px">Thinking...</div>' : ''}
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="ai-input" placeholder="${AI_ENABLED?'Ask about any D308 topic...':'AI not available'}" ${AI_ENABLED?'':'disabled'} onkeydown="if(event.key==='Enter')sendAI()">
+        <button class="chat-send" onclick="sendAI()" ${AI_ENABLED?'':'disabled'} id="ai-send">Send</button>
+      </div>
+    </div>`;
+}
+
+function renderTips() {
+  const sorted = [...COMMUNITY_TIPS].sort((a,b) => b.upvotes - a.upvotes);
+  return `
+    <button class="back-btn" onclick="navigate('home')">← Back</button>
+    <h2 class="section-title" style="font-size:22px;margin-bottom:4px">💬 Community Tips</h2>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:20px">Real advice from students who passed</p>
+    ${sorted.map(t => `
+      <div class="tip-card">
+        <div class="tip-votes"><span class="arrow">▲</span><span class="count">${t.upvotes}</span></div>
+        <div><div class="tip-source">${t.source}</div><p class="tip-text">${t.tip}</p></div>
+      </div>`).join("")}`;
+}
+
+function renderProgress() {
+  const r = getReadiness();
+  const mastered = getMasteredCards();
+  const quizCount = Object.keys(state.scores).length;
+  return `
+    <button class="back-btn" onclick="navigate('home')">← Back</button>
+    <h2 class="section-title" style="font-size:22px;margin-bottom:20px">📊 Your Progress</h2>
+    <div class="gauge">
+      <div class="gauge-circle">
+        <svg width="120" height="120"><circle cx="60" cy="60" r="54" fill="none" stroke="${r.color}" stroke-width="6" stroke-dasharray="${(r.pct/100)*339} 339" stroke-linecap="round"/></svg>
+        <div class="gauge-value" style="color:${r.color}">${Math.round(r.pct)}%</div>
+      </div>
+      <div style="font-weight:700;font-size:18px;color:${r.color}">${r.label}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:4px">Based on ${quizCount} quiz attempts</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="icon">📝</div><div class="value">${quizCount}</div><div class="label">Quizzes</div></div>
+      <div class="stat-card"><div class="icon">🃏</div><div class="value">${mastered}</div><div class="label">Cards Mastered</div></div>
+      <div class="stat-card"><div class="icon">📖</div><div class="value">${ALL_FLASHCARDS.length}</div><div class="label">Topics</div></div>
+    </div>
+    <h3 class="section-title" style="font-size:16px;margin-bottom:12px;color:var(--text2)">By Competency</h3>
+    ${COMPETENCIES.map(c => {
+      const compCards = Object.entries(state.cardScores).filter(([k]) => ALL_FLASHCARDS.find(f => f.front===k && f.competency===c.id));
+      const m = compCards.filter(([,v]) => v >= 3).length;
+      const pct = c.topics.length > 0 ? Math.round((m/c.topics.length)*100) : 0;
+      const color = pct >= 80 ? 'var(--accent)' : pct >= 50 ? 'var(--warn)' : 'var(--danger)';
+      return `<div class="comp-progress"><div class="comp-progress-header"><span>${c.icon} ${c.title}</span><span>${m}/${c.topics.length}</span></div><div class="comp-bar"><div class="comp-bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+    }).join("")}
+    ${quizCount===0?`<div style="text-align:center;padding:24px;color:var(--text2)"><p style="margin-bottom:12px">No quiz data yet. Take your first quiz to start tracking!</p><button class="btn-primary" style="width:auto;padding:12px 24px" onclick="startQuiz()">Start a Quiz</button></div>`:''}
+    <div style="text-align:center;margin-top:20px"><button onclick="if(confirm('Reset all progress?')){state.scores={};state.cardScores={};saveState();render()}" style="background:none;border:1px solid var(--danger);color:var(--danger);border-radius:8px;padding:8px 16px;font-size:12px;cursor:pointer">Reset All Progress</button></div>`;
+}
+
+// ── ACTIONS ──
+function answerQuiz(idx) {
+  if (state.quizState.answered) return;
+  const isCorrect = idx === state.quizState.questions[state.quizState.current].ans;
+  state.quizState.selected = idx;
+  state.quizState.answered = true;
+  state.quizState.correct += isCorrect ? 1 : 0;
+  state.quizState.answers.push({qIdx:state.quizState.current, selected:idx, correct:isCorrect});
+  render();
+}
+
+function nextQuestion() {
+  const qs = state.quizState;
+  if (qs.current + 1 >= qs.total) {
+    const pct = Math.round((qs.correct / qs.total) * 100);
+    state.scores[Date.now()] = {pct, date:new Date().toLocaleDateString(), count:qs.total};
+    saveState();
+    qs.review = true;
+  } else {
+    qs.current++;
+    qs.selected = null;
+    qs.answered = false;
+  }
+  render();
+}
+
+function markCard(known) {
+  const cards = getFilteredCards();
+  const card = cards[state.flashcardIdx % cards.length];
+  const key = card.front;
+  state.cardScores[key] = known ? (state.cardScores[key]||0)+1 : Math.max((state.cardScores[key]||0)-1, 0);
+  state.flashcardFlipped = false;
+  state.flashcardIdx++;
+  saveState();
+  render();
+}
+
+function setupAI() {
+  const el = document.getElementById("chat-messages");
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+async function sendAI() {
+  const input = document.getElementById("ai-input");
+  const msg = input.value.trim();
+  if (!msg || !AI_ENABLED) return;
+  input.value = "";
+  state.aiMessages.push({role:"user",content:msg});
+  state.aiLoading = true;
+  render();
+  try {
+    const res = await fetch("/api/chat", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:state.aiMessages})
+    });
+    const data = await res.json();
+    state.aiMessages.push({role:"assistant",content:data.reply || data.error || "No response."});
+  } catch(e) {
+    state.aiMessages.push({role:"assistant",content:"Connection error. Please try again."});
+  }
+  state.aiLoading = false;
+  render();
+}
+
+function escapeHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
