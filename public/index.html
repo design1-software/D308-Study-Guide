@@ -333,6 +333,15 @@ function render() {
   }
 }
 
+function downloadPAGuide() {
+  const a = document.createElement("a");
+  a.href = "/WGU_D308_AI_Workflow.docx";
+  a.download = "WGU_D308_AI_Workflow.docx";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
 function renderHome() {
   return `
     <div class="hero">
@@ -346,9 +355,10 @@ function renderHome() {
         {id:"study",name:"Study Guide",icon:"📖",desc:"Deep-dive by competency"},
         {id:"ai",name:"AI Tutor",icon:"🤖",desc:"Ask anything about D308"},
         {id:"tips",name:"Community Tips",icon:"💬",desc:"What students say works"},
-        {id:"progress",name:"Progress",icon:"📊",desc:"Track your readiness"}
+        {id:"progress",name:"Progress",icon:"📊",desc:"Track your readiness"},
+        {id:"download",name:"PA Guide",icon:"📄",desc:"Download the PA workflow"}
       ].map(m => `
-        <div class="method-card" onclick="${m.id==='quiz'?'startQuiz()':m.id==='flashcards'?`navigate('flashcards',{flashcardIdx:0,flashcardFlipped:false,flashcardFilter:'all'})`:`navigate('${m.id}')`}">
+        <div class="method-card" onclick="${m.id==='quiz'?'startQuiz()':m.id==='flashcards'?`navigate('flashcards',{flashcardIdx:0,flashcardFlipped:false,flashcardFilter:'all'})`:m.id==='download'?`downloadPAGuide()`:`navigate('${m.id}')`}">
           <div class="icon">${m.icon}</div>
           <h3>${m.name}</h3>
           <p>${m.desc}</p>
